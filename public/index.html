@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Wall</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 30px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+#count {
+    color: #888;
+    font-size: 14px;
+}
+
+.wall {
+    columns: 4 220px;
+    column-gap: 15px;
+}
+
+.image {
+    width: 100%;
+    display: block;
+    margin-bottom: 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+    break-inside: avoid;
+}
+
+.image:hover {
+    transform: scale(1.02);
+    opacity: 0.85;
+}
+
+.viewer {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    cursor: pointer;
+    padding: 30px;
+}
+
+.viewer img {
+    max-width: 95%;
+    max-height: 90vh;
+    object-fit: contain;
+}
+
+.viewer.active {
+    display: flex;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>💕 Kate Sex 💕</h1>
+    <span id="count">Loading...</span>
+</header>
+
+<div class="wall" id="wall"></div>
+
+<div class="viewer" id="viewer">
+    <img id="largeImage">
+</div>
+
+<script>
+const wall = document.getElementById("wall");
+const count = document.getElementById("count");
+const viewer = document.getElementById("viewer");
+const largeImage = document.getElementById("largeImage");
+
+async function loadImages() {
+    try {
+        const response = await fetch("/api/images");
+        const images = await response.json();
+
+        wall.innerHTML = "";
+
+        count.textContent = `${images.length} images`;
+
+        images.forEach(image => {
+            const img = document.createElement("img");
+
+            img.src = image.url;
+            img.alt = image.name;
+            img.className = "image";
+            img.loading = "lazy";
+
+            img.addEventListener("click", () => {
+                largeImage.src = image.url;
+                viewer.classList.add("active");
+            });
+
+            wall.appendChild(img);
+        });
+    } catch (error) {
+        count.textContent = "Failed to load images";
+        console.error(error);
+    }
+}
+
+viewer.addEventListener("click", () => {
+    viewer.classList.remove("active");
+    largeImage.src = "";
+});
+
+loadImages();
+</script>
+
+</body>
+</html>
